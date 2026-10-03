@@ -49,7 +49,7 @@ class MultistageFeedforwardNeuralNetwork(torch.nn.Module) :
         X = (
             self.lin0(
                 F.dropout(
-                    X.to(torch.bfloat16),
+                    X.to(self.dtype),
                     p = self.dropout_ratio,
                     training = self.training
                 )
@@ -64,7 +64,7 @@ class MultistageFeedforwardNeuralNetwork(torch.nn.Module) :
             )
             X1 = F.silu(self.lin1(normed_X)) * self.lin3(normed_X)
             X = self.lin2(X1) + X
-        return X.to(torch.bfloat16)
+        return X.to(torch.float32)
 
     def init(self) :
         with torch.no_grad() :

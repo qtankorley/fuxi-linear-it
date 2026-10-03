@@ -1,0 +1,86 @@
+2026-09-17 11:40:41.333864: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+2026-09-17 11:40:46.175348: W tensorflow/core/common_runtime/gpu/gpu_device.cc:2251] Cannot dlopen some GPU libraries. Please make sure the missing libraries mentioned above are installed properly if you would like to use GPU. Follow the guide at https://www.tensorflow.org/install/gpu for how to download and setup the required libraries for your platform.
+Skipping registering GPU devices...
+I0917 11:40:46.206925 135015715051328 main.py:84] Main: loading gin config from configs/kuairand-27k/linear-4b-l1024-b64x2.gin
+I0917 11:40:46.213914 135015715051328 main.py:113] Detected cached file tmp/loaded/kuairand-27k-l1024.pt
+2026-09-17 11:40:49.507724: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+2026-09-17 11:40:49.532737: W tensorflow/compiler/tf2tensorrt/utils/py_utils.cc:38] TF-TRT Warning: Could not find TensorRT
+/home/quaye/fuxi-linear-it/main.py:70: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  memory_dict = torch.load(f)
+/home/quaye/fuxi-linear-it/main.py:70: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  memory_dict = torch.load(f)
+  0%|          | 0/101 [00:00<?, ?it/s]  0%|          | 0/101 [00:00<?, ?it/s]  0%|          | 0/101 [00:00<?, ?it/s]
+  0%|          | 0/101 [00:00<?, ?it/s]
+W0917 11:41:42.041000 135015715051328 torch/multiprocessing/spawn.py:146] Terminating process 2418997 via signal SIGTERM
+Traceback (most recent call last):
+  File "/home/quaye/fuxi-linear-it/main.py", line 128, in <module>
+    main()
+  File "/home/quaye/fuxi-linear-it/main.py", line 124, in main
+    app.run(_main)
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/absl/app.py", line 308, in run
+    _run_main(main, args)
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/absl/app.py", line 254, in _run_main
+    sys.exit(main(argv))
+  File "/home/quaye/fuxi-linear-it/main.py", line 115, in _main
+    mp.spawn(
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/multiprocessing/spawn.py", line 282, in spawn
+    return start_processes(fn, args, nprocs, join, daemon, start_method="spawn")
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/multiprocessing/spawn.py", line 238, in start_processes
+    while not context.join():
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/multiprocessing/spawn.py", line 189, in join
+    raise ProcessRaisedException(msg, error_index, failed_process.pid)
+torch.multiprocessing.spawn.ProcessRaisedException: 
+
+-- Process 0 terminated with the following error:
+Traceback (most recent call last):
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/multiprocessing/spawn.py", line 76, in _wrap
+    fn(i, *args)
+  File "/home/quaye/fuxi-linear-it/main.py", line 75, in mp_train_fn
+    train_fn(rank, world_size, master_port, train_cache, eval_cache)
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/gin/config.py", line 1605, in gin_wrapper
+    utils.augment_exception_message_and_reraise(e, err_str)
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/gin/utils.py", line 41, in augment_exception_message_and_reraise
+    raise proxy.with_traceback(exception.__traceback__) from None
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/gin/config.py", line 1582, in gin_wrapper
+    return fn(*new_args, **new_kwargs)
+  File "/home/quaye/fuxi-linear-it/generative_recommenders/trainer/train.py", line 341, in train_fn
+    eval_dict = eval_metrics_v2_from_tensors(
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/utils/_contextlib.py", line 116, in decorate_context
+    return func(*args, **kwargs)
+  File "/home/quaye/fuxi-linear-it/generative_recommenders/data/eval.py", line 100, in eval_metrics_v2_from_tensors
+    shared_input_embeddings = model.encode(
+  File "/home/quaye/fuxi-linear-it/generative_recommenders/modeling/sequential/fuxi_linear.py", line 663, in encode
+    return self._encode(
+  File "/home/quaye/fuxi-linear-it/generative_recommenders/modeling/sequential/fuxi_linear.py", line 618, in _encode
+    encoded_seq_embeddings, cache_states = self.generate_user_embeddings(
+  File "/home/quaye/fuxi-linear-it/generative_recommenders/modeling/sequential/fuxi_linear.py", line 547, in generate_user_embeddings
+    user_embeddings, cached_states = self._fuxi(
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1553, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1562, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quaye/fuxi-linear-it/generative_recommenders/modeling/sequential/fuxi_linear.py", line 342, in forward
+    jagged_x, cache_states = self.jagged_forward(
+  File "/home/quaye/fuxi-linear-it/generative_recommenders/modeling/sequential/fuxi_linear.py", line 297, in jagged_forward
+    x, cache_states_i, buffer_states = layer(
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1553, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1562, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quaye/fuxi-linear-it/generative_recommenders/modeling/sequential/fuxi_linear.py", line 254, in forward
+    new_outputs = self._mffn(attn_output, x, past_lengths)
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1553, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1562, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quaye/fuxi-linear-it/generative_recommenders/modeling/sequential/fuxi_modules/__init__.py", line 50, in forward
+    self.lin0(
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1553, in _wrapped_call_impl
+    return self._call_impl(*args, **kwargs)
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/nn/modules/module.py", line 1562, in _call_impl
+    return forward_call(*args, **kwargs)
+  File "/home/quaye/miniconda3/envs/fuxi_env/lib/python3.10/site-packages/torch/nn/modules/linear.py", line 117, in forward
+    return F.linear(input, self.weight, self.bias)
+RuntimeError: expected mat1 and mat2 to have the same dtype, but got: c10::BFloat16 != float
+  In call to configurable 'train_fn' (<function train_fn at 0x7afe567feb00>)
+

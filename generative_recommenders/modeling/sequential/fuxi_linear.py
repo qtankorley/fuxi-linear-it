@@ -440,7 +440,7 @@ class FuXiLinear(GeneralizedInteractionModule):
                 )
                 for _ in range(num_blocks)
             ],
-            autocast_dtype=None,
+            autocast_dtype=torch.bfloat16,
         )
         
         N = self._max_sequence_length + max_output_len

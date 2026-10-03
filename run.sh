@@ -1,13 +1,13 @@
 #!/bin/bash
-#SBATCH --job-name=fuxi_train
+#SBATCH --job-name=fuxi_256
 #SBATCH --nodes=1
 #SBATCH --output=%x_%j.log
 #SBATCH --error=%x_%j.err
 #SBATCH --mail-user=quaye@uni-hildesheim.de
 #SBATCH --mail-type=ALL
 #SBATCH --partition=STUD
-#SBATCH --mem=64G
-#SBATCH --cpus-per-task=16
+#SBATCH --mem=32G
+#SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:2
 
 source ~/miniconda3/etc/profile.d/conda.sh
