@@ -120,6 +120,7 @@ def train_fn(
     l2_norm_eps: float = 1e-6,
     enable_tf32: bool = False,
     random_seed: int = 42,
+    accumulation_steps: int = 1,
 ) -> None:
     # to enable more deterministic results.
     random.seed(random_seed)
@@ -368,7 +369,6 @@ def train_fn(
             )
 
 # --- START GRADIENT ACCUMULATION BLOCK ---
-            accumulation_steps = 8
             is_accumulating = (batch_id + 1) % accumulation_steps != 0
 
             # 1. Only zero the gradients at the start of a new 64-item cycle

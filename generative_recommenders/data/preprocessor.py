@@ -476,6 +476,12 @@ def get_common_preprocessors() -> Dict[
         prefix="amzn_books",
         expected_num_unique_items=695762,
     )
+    amzn_beauty_dp = AmazonDataProcessor(
+        "http://snap.stanford.edu/data/amazon/productGraph/categoryFiles/ratings_Beauty.csv",
+        "tmp/ratings_Beauty.csv",
+        prefix="amzn_beauty",
+        expected_num_unique_items=57289, 
+    )
     kuairand_pure_dp = KuairandDataProcessor(
         prefix='kuairand-pure',
         expected_max_item_id = 7582 + 1,
@@ -502,6 +508,7 @@ def get_common_preprocessors() -> Dict[
         "ml-1b": ml_1b_dp,
         "ml-3b": ml_3b_dp,
         "amzn-books": amzn_books_dp,
+        "amzn-beauty": amzn_beauty_dp,
         "kuairand-pure": kuairand_pure_dp,
         "kuairand-1k": kuairand_1k_dp,
         "kuairand-27k": kuairand_27k_dp,

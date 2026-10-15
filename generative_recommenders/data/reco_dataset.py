@@ -78,7 +78,7 @@ def get_reco_dataset(
             chronological=chronological,
             cache=eval_cache
         )
-    elif dataset_name == "amzn-books":
+    elif dataset_name in ["amzn-books", "amzn-beauty"]:
         dp = get_common_preprocessors()[dataset_name]
         train_dataset = DatasetV2(
             ratings_file=dp.output_format_csv(),

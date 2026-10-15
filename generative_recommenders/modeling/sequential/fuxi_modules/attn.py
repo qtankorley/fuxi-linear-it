@@ -272,6 +272,7 @@ class LinearTemporalChannel (nn.Module) :
         learnable_gamma=False,
         use_augment_connection=False,
         no_temporal_qk=False,
+        no_multihead=False,
     ):
         super().__init__()
         logging.info(f'multi-head krab, chunk_size={chunk_size}')
@@ -291,6 +292,11 @@ class LinearTemporalChannel (nn.Module) :
         self._no_temporal_qk = no_temporal_qk
         if no_temporal_qk :
             logging.info('no_temporal_qk!')
+
+        #why was this ommitted? 
+        self._no_multihead = no_multihead
+        if no_multihead:
+            logging.info('no_multihead!')
         
         self.use_augment_connection = use_augment_connection
         if use_augment_connection :
