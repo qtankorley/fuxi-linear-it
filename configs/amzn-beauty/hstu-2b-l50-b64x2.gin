@@ -1,0 +1,44 @@
+# Amazon Beauty — HSTU baseline
+# Run as:
+# mkdir -p logs/amzn-beauty/
+# CUDA_VISIBLE_DEVICES=0 python3 main.py --gin_config_file=configs/amzn-beauty/hstu-2b-b256x2.gin --master_port=12345 2>&1 | tee logs/amzn-beauty/hstu-2b-b256x2.log
+
+train_fn.dataset_name = "amzn-beauty"
+train_fn.max_sequence_length = 50
+train_fn.local_batch_size = 8
+train_fn.accumulation_steps = 32
+
+train_fn.main_module = "HSTU"
+train_fn.dropout_rate = 0.3
+train_fn.user_embedding_norm = "l2_norm"
+train_fn.num_epochs = 150
+train_fn.item_embedding_dim = 128
+
+hstu_encoder.num_blocks = 2
+hstu_encoder.num_heads = 4
+hstu_encoder.dqk = 32
+hstu_encoder.dv = 32
+hstu_encoder.linear_dropout_rate = 0.3
+
+train_fn.learning_rate = 1e-3
+train_fn.weight_decay = 1e-2
+train_fn.num_warmup_steps = 200
+
+train_fn.interaction_module_type = "DotProduct"
+train_fn.top_k_method = "MIPSBruteForceTopK"
+
+train_fn.loss_module = "SampledSoftmaxLoss"
+train_fn.num_negatives = 64
+
+train_fn.embedding_module_type = "local"
+train_fn.sampling_strategy = "local"
+train_fn.temperature = 0.1
+train_fn.item_l2_norm = True
+train_fn.l2_norm_eps = 1e-6
+
+train_fn.enable_tf32 = True
+
+train_fn.split_mode = "legacy"
+
+create_data_loader.prefetch_factor = 4
+create_data_loader.num_workers = 4

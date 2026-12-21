@@ -121,12 +121,16 @@ def train_fn(
     enable_tf32: bool = False,
     random_seed: int = 42,
     accumulation_steps: int = 1,
+    valid_cache=None,
+    test_cache=None,
+    split_mode: str = "legacy",
 ) -> None:
     # to enable more deterministic results.
     random.seed(random_seed)
     np.random.seed(random_seed)
     torch.manual_seed(random_seed)
     torch.cuda.manual_seed(random_seed)
+    logging.info(f"rank {rank}: random_seed={random_seed}")
     logging.info(f"cuda.matmul.allow_tf32: {enable_tf32}")
     logging.info(f"cudnn.allow_tf32: {enable_tf32}")
     logging.info(f"Training model on rank {rank}.")
@@ -139,6 +143,9 @@ def train_fn(
         positional_sampling_ratio=positional_sampling_ratio,
         train_cache=train_cache,
         eval_cache=eval_cache,
+        valid_cache=valid_cache,
+        test_cache=test_cache,  
+        split_mode=split_mode
     )
 
     train_data_sampler, train_data_loader = create_data_loader(
@@ -149,13 +156,14 @@ def train_fn(
         shuffle=True,
         drop_last=world_size > 1,
     )
+    # In leave_two_out mode, this is validation; test is evaluated after training.
     eval_data_sampler, eval_data_loader = create_data_loader(
         dataset.eval_dataset,
         batch_size=eval_batch_size,
         world_size=world_size,
         rank=rank,
-        shuffle=True,  # needed for partial eval
-        drop_last=world_size > 1,
+        shuffle=split_mode != "leave_two_out",  # needed for partial eval
+        drop_last=world_size > 1 and split_mode != "leave_two_out",
     )
 
     model_debug_str = main_module
@@ -282,6 +290,9 @@ def train_fn(
     os.makedirs(f"./exps/{model_subfolder}", exist_ok=True)
     os.makedirs(f"./ckpts/{model_subfolder}", exist_ok=True)
     log_dir = f"./exps/{model_desc}"
+    best_validation_hr_10 = float("-inf")
+    best_validation_epoch = -1
+    best_checkpoint_path = f"./ckpts/{model_desc}_best_valid"
     if rank == 0:
         writer = SummaryWriter(log_dir=log_dir)
         logging.info(f"Rank {rank}: writing logs to {log_dir}")
@@ -451,7 +462,8 @@ def train_fn(
         train_elapse += time.time()
 
         def is_full_eval(epoch: int) -> bool:
-            return (epoch % full_eval_every_n) == 0
+             # Checkpoint selection in leave-two-out mode uses the full validation split.
+            return split_mode == "leave_two_out" or (epoch % full_eval_every_n) == 0
 
         # eval per epoch
         eval_dict_all = None
@@ -511,6 +523,26 @@ def train_fn(
         hr_50 = _avg(eval_dict_all["hr@50"], world_size=world_size)
         mrr = _avg(eval_dict_all["mrr"], world_size=world_size)
 
+        # Select and save the best checkpoint using validation HR@10.
+        if split_mode == "leave_two_out" and hr_10 > best_validation_hr_10:
+            best_validation_hr_10 = hr_10
+            best_validation_epoch = epoch
+            if rank == 0:
+                torch.save(
+                    {
+                        "epoch": epoch,
+                        "model_state_dict": model.state_dict(),
+                        "optimizer_state_dict": opt.state_dict(),
+                        "validation_hr@10": hr_10,
+                        "validation_ndcg@10": ndcg_10,
+                    },
+                    best_checkpoint_path,
+                )
+            logging.info(
+                f"rank {rank}: new best validation HR@10 {hr_10:.4f} "
+                f"at epoch {epoch}."
+            )
+
         add_to_summary_writer(
             writer,
             batch_id=epoch,
@@ -518,7 +550,7 @@ def train_fn(
             prefix="eval_epoch",
             world_size=world_size,
         )
-        if full_eval_every_n > 1 and is_full_eval(epoch):
+        if full_eval_every_n > 1 and split_mode != "leave_two_out" and is_full_eval(epoch):
             add_to_summary_writer(
                 writer,
                 batch_id=epoch,
@@ -551,19 +583,122 @@ def train_fn(
     logging.info(f'average train time: {average_train_elapse: .4f}s/epoch')
     
     logging.info(f'model desc: {model_desc}')
+        # In leave_two_out mode, evaluate the held-out test split using the best validation checkpoint.
+    if split_mode == "leave_two_out":
+        if dataset.test_dataset is None:
+            raise RuntimeError(
+                "split_mode='leave_two_out' requires dataset.test_dataset."
+            )
+        if best_validation_epoch < 0:
+            raise RuntimeError(
+                "No best-validation checkpoint was selected during training."
+            )
+
+        # Wait until rank 0 has finished writing the best-validation checkpoint.
+        dist.barrier()
+        best_checkpoint = torch.load(
+            best_checkpoint_path,
+            map_location=torch.device(f"cuda:{rank}"),
+        )
+        model.load_state_dict(best_checkpoint["model_state_dict"])
+        logging.info(
+            f"rank {rank}: loaded best validation checkpoint from epoch "
+            f"{best_validation_epoch} (validation HR@10 {best_validation_hr_10:.4f})."
+        )
+
+        # No distributed sampler here: each rank evaluates the complete test set.
+        _, test_data_loader = create_data_loader(
+            dataset.test_dataset,
+            batch_size=eval_batch_size,
+            world_size=world_size,
+            rank=rank,
+            shuffle=False,
+            drop_last=False,
+        )
+
+        model.eval()
+        test_eval_state = get_eval_state(
+            model=model.module,
+            all_item_ids=dataset.all_item_ids,
+            negatives_sampler=negatives_sampler,
+            top_k_module_fn=lambda item_embeddings, item_ids: get_top_k_module(
+                top_k_method=top_k_method,
+                model=model.module,
+                item_embeddings=item_embeddings,
+                item_ids=item_ids,
+            ),
+            device=device,
+            float_dtype=torch.bfloat16 if main_module_bf16 else None,
+        )
+
+        test_eval_dict_all = None
+        for row in iter(test_data_loader):
+            seq_features, target_ids, target_ratings = movielens_seq_features_from_row(
+                row,
+                device=device,
+                max_output_length=gr_output_length + 1,
+            )
+            test_eval_dict = eval_metrics_v2_from_tensors(
+                test_eval_state,
+                model.module,
+                seq_features,
+                target_ids=target_ids,
+                target_ratings=target_ratings,
+                user_max_batch_size=eval_user_max_batch_size,
+                dtype=torch.bfloat16 if main_module_bf16 else None,
+            )
+
+            if test_eval_dict_all is None:
+                test_eval_dict_all = {}
+                for k in test_eval_dict:
+                    test_eval_dict_all[k] = []
+
+            for k, v in test_eval_dict.items():
+                test_eval_dict_all[k] = test_eval_dict_all[k] + [v]
+            del test_eval_dict
+
+        if test_eval_dict_all is None:
+            raise RuntimeError("The test data loader produced no batches.")
+        for k, v in test_eval_dict_all.items():
+            test_eval_dict_all[k] = torch.cat(v, dim=-1)
+
+        test_ndcg_10 = _avg(test_eval_dict_all["ndcg@10"], world_size=world_size)
+        test_ndcg_50 = _avg(test_eval_dict_all["ndcg@50"], world_size=world_size)
+        test_hr_10 = _avg(test_eval_dict_all["hr@10"], world_size=world_size)
+        test_hr_50 = _avg(test_eval_dict_all["hr@50"], world_size=world_size)
+        test_mrr = _avg(test_eval_dict_all["mrr"], world_size=world_size)
+
+        add_to_summary_writer(
+            writer,
+            batch_id=best_validation_epoch,
+            metrics=test_eval_dict_all,
+            prefix="test_best_valid_epoch",
+            world_size=world_size,
+        )
+        if rank == 0:
+            logging.info(
+                f"Test metrics using best validation checkpoint "
+                f"(epoch {best_validation_epoch}): "
+                f"NDCG@10 {test_ndcg_10:.4f}, NDCG@50 {test_ndcg_50:.4f}, "
+                f"HR@10 {test_hr_10:.4f}, HR@50 {test_hr_50:.4f}, "
+                f"MRR {test_mrr:.4f}"
+            )
     
     if rank == 0:
         if writer is not None:
             writer.flush()
             writer.close()
 
-        torch.save(
-            {
-                "epoch": epoch,
-                "model_state_dict": model.state_dict(),
-                "optimizer_state_dict": opt.state_dict(),
-            },
-            f"./ckpts/{model_desc}_ep{epoch}",
-        )
+        # In legacy mode, preserve the original final-epoch checkpoint behavior.
+        # In leave_two_out mode, the selected checkpoint is saved as *_best_valid.
+        if split_mode != "leave_two_out":
+            torch.save(
+                {
+                    "epoch": epoch,
+                    "model_state_dict": model.state_dict(),
+                    "optimizer_state_dict": opt.state_dict(),
+                },
+                f"./ckpts/{model_desc}_ep{epoch}",
+            )
 
     cleanup()

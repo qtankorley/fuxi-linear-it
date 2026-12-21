@@ -1,0 +1,129 @@
+====================================================================================================
+COMPLETED RUNS (at least 150 distinct epoch evaluations)
+====================================================================================================
+
+/home/quaye/fuxi-linear-it/logs/amzn_bty_50_327123.log
+  Model: amzn-beauty-l50/FuXi-Linear-b8-h8-dqk32-dv32-lsilud0.2-ad0.0_DotProduct_local-l2-eps1e-06_ssl-t0.05-n128-ddp2-b8-lr0.004-wu0-wd0-2026-10-13 | Seed: unknown
+  Final logged epoch index: 149 | Epoch evaluations: 150
+  NDCG@10: 0.0346 | NDCG@50: 0.0489 | HR@10: 0.0605 | HR@50: 0.1255 | MRR: 0.0310
+
+/home/quaye/fuxi-linear-it/logs/amzn_bty_50_336202.log
+  Model: amzn-beauty-l50/FuXi-Linear-b2-h4-dqk32-dv32-lsilud0.3-ad0.0_DotProduct_local-l2-eps1e-06_ssl-t0.1-n64-b8-lr0.001-wu200-wd0.01-2026-10-20 | Seed: unknown
+  Final logged epoch index: 149 | Epoch evaluations: 150
+  NDCG@10: 0.0357 | NDCG@50: 0.0523 | HR@10: 0.0649 | HR@50: 0.1412 | MRR: 0.0317
+
+/home/quaye/fuxi-linear-it/logs/hstu_amzn_bty_337436.log
+  Model: amzn-beauty-l50/HSTU-b2-h4-dqk32-dv32-lsilud0.3-ad0.0_DotProduct_local-l2-eps1e-06_ssl-t0.1-n64-b8-lr0.001-wu200-wd0.01-2026-10-22 | Seed: unknown
+  Final logged epoch index: 149 | Epoch evaluations: 150
+  NDCG@10: 0.0338 | NDCG@50: 0.0505 | HR@10: 0.0602 | HR@50: 0.1372 | MRR: 0.0308
+
+/home/quaye/fuxi-linear-it/logs/mvl_200_326370.log
+  Model: ml-20m-l200/FuXi-Linear-b8-h8-dqk32-dv32-lsilud0.2-ad0.0_DotProduct_local-l2-eps1e-06_ssl-t0.05-n128-ddp4-b8-lr0.004-wu0-wd0-2026-10-13 | Seed: unknown
+  Final logged epoch index: 149 | Epoch evaluations: 150
+  NDCG@10: 0.2116 | NDCG@50: 0.2685 | HR@10: 0.3561 | HR@50: 0.6125 | MRR: 0.1821
+
+/home/quaye/fuxi-linear-it/logs/sas_amzn_bty_330808.log
+  Model: amzn-beauty-l50/SASRec-d128-b2-h4-posi_d0.3-l2-ffn512-relu-d0.3_DotProduct_local-l2-eps1e-06_ssl-t0.1-n64-b8-lr0.001-wu200-wd0.01-2026-10-15 | Seed: unknown
+  Final logged epoch index: 149 | Epoch evaluations: 150
+  NDCG@10: 0.0346 | NDCG@50: 0.0510 | HR@10: 0.0617 | HR@50: 0.1370 | MRR: 0.0313
+
+/home/quaye/fuxi-linear-it/logs/sas_amzn_bty_334467.log
+  Model: amzn-beauty-l50/SASRec-d128-b2-h4-posi_d0.3-l2-ffn512-relu-d0.3_DotProduct_local-l2-eps1e-06_ssl-t0.1-n64-b8-lr0.001-wu200-wd0.01-2026-10-20 | Seed: unknown
+  Final logged epoch index: 149 | Epoch evaluations: 150
+  NDCG@10: 0.0361 | NDCG@50: 0.0521 | HR@10: 0.0654 | HR@50: 0.1385 | MRR: 0.0320
+
+/home/quaye/fuxi-linear-it/logs/sasrec_krec_1024_350673.log
+  Model: kuairec-l1024/SASRec-d128-b4-h4-posi_d0.5-l2-ffn512-relu-d0.5_DotProduct_local-l2-eps1e-06_ssl-t0.05-n128-ddp2-b8-lr0.001-wu0-wd0-2026-11-01 | Seed: unknown
+  Final logged epoch index: 150 | Epoch evaluations: 151
+  NDCG@10: 0.1101 | NDCG@50: 0.1588 | HR@10: 0.1895 | HR@50: 0.4154 | MRR: 0.0996
+
+/home/quaye/fuxi-linear-it/mvl_sasrec_200_seed7_357549.log
+  Model: ml-20m-l200/SASRec-d256-b8-h8-posi_d0.2-l2-ffn1024-relu-d0.2_DotProduct_local-l2-eps1e-06_ssl-t0.05-n128-ddp4-b8-lr0.0002-wu0-wd0-2026-11-09 | Seed: 7
+  Final logged epoch index: 200 | Epoch evaluations: 201
+  NDCG@10: 0.1774 | NDCG@50: 0.2344 | HR@10: 0.3126 | HR@50: 0.5707 | MRR: 0.1511
+
+/home/quaye/fuxi-linear-it/sas_kuairand_1024_seed100_362807.log
+  Model: kuairand-27k-l1024/SASRec-d128-b4-h4-posi_d0.5-l2-ffn512-relu-d0.5_DotProduct_local-l2-eps1e-06_ssl-t0.05-n128-ddp2-b8-lr0.001-wu0-wd0-2026-11-08 | Seed: 100
+  Final logged epoch index: 150 | Epoch evaluations: 151
+  NDCG@10: 0.0439 | NDCG@50: 0.0704 | HR@10: 0.0825 | HR@50: 0.2043 | MRR: 0.0403
+
+/home/quaye/fuxi-linear-it/sasrec_kr_1024_350679_seed42.log
+  Model: kuairand-27k-l1024/SASRec-d128-b4-h4-posi_d0.5-l2-ffn512-relu-d0.5_DotProduct_local-l2-eps1e-06_ssl-t0.05-n128-ddp2-b8-lr0.001-wu0-wd0-2026-11-01 | Seed: 42
+  Final logged epoch index: 150 | Epoch evaluations: 151
+  NDCG@10: 0.0442 | NDCG@50: 0.0703 | HR@10: 0.0831 | HR@50: 0.2033 | MRR: 0.0403
+
+/home/quaye/fuxi-linear-it/sasrec_krec_1024_350675_seed42.log
+  Model: kuairec-l1024/SASRec-d128-b4-h4-posi_d0.5-l2-ffn512-relu-d0.5_DotProduct_local-l2-eps1e-06_ssl-t0.05-n128-ddp2-b8-lr0.001-wu0-wd0-2026-11-01 | Seed: 42
+  Final logged epoch index: 150 | Epoch evaluations: 151
+  NDCG@10: 0.1105 | NDCG@50: 0.1586 | HR@10: 0.1909 | HR@50: 0.4142 | MRR: 0.0996
+
+/home/quaye/fuxi-linear-it/sasrec_krec_1024_s100_362248.log
+  Model: kuairec-l1024/SASRec-d128-b4-h4-posi_d0.5-l2-ffn512-relu-d0.5_DotProduct_local-l2-eps1e-06_ssl-t0.05-n128-ddp2-b8-lr0.001-wu0-wd0-2026-11-08 | Seed: 100
+  Final logged epoch index: 150 | Epoch evaluations: 151
+  NDCG@10: 0.1105 | NDCG@50: 0.1598 | HR@10: 0.1869 | HR@50: 0.4140 | MRR: 0.1012
+
+/home/quaye/fuxi-linear-it/sasrec_krec_1024_s7_357536.log
+  Model: kuairec-l1024/SASRec-d128-b4-h4-posi_d0.5-l2-ffn512-relu-d0.5_DotProduct_local-l2-eps1e-06_ssl-t0.05-n128-ddp2-b8-lr0.001-wu0-wd0-2026-11-05 | Seed: 7
+  Final logged epoch index: 150 | Epoch evaluations: 151
+  NDCG@10: 0.1106 | NDCG@50: 0.1601 | HR@10: 0.1860 | HR@50: 0.4130 | MRR: 0.1018
+
+/home/quaye/fuxi-linear-it/sasrec_kuairand_1024_seed7_357533.log
+  Model: kuairand-27k-l1024/SASRec-d128-b4-h4-posi_d0.5-l2-ffn512-relu-d0.5_DotProduct_local-l2-eps1e-06_ssl-t0.05-n128-ddp2-b8-lr0.001-wu0-wd0-2026-11-05 | Seed: 7
+  Final logged epoch index: 150 | Epoch evaluations: 151
+  NDCG@10: 0.0426 | NDCG@50: 0.0685 | HR@10: 0.0803 | HR@50: 0.2000 | MRR: 0.0390
+
+Scanned 36 logs; excluded 22 incomplete/unparseable logs.
+
+====================================================================================================
+SASREC VS FUXI-LINEAR (mean final-epoch metrics by dataset and sequence length)
+Percentage difference is (FuXi-Linear - SASRec) / SASRec × 100; positive favors FuXi-Linear.
+Values average available completed runs at the same dataset and sequence length; hyperparameters/seeds are not necessarily matched.
+====================================================================================================
+
+amzn-beauty | Sequence length: 50
+  Runs: SASRec=2, FuXi-Linear=2
+  Epoch evaluations per run (SASRec): 150, 150
+  Epoch evaluations per run (FuXi-Linear): 150, 150
+  NDCG@10: SASRec=0.0353, FuXi-Linear=0.0352, difference=-0.57%
+  NDCG@50: SASRec=0.0515, FuXi-Linear=0.0506, difference=-1.84%
+  HR@10: SASRec=0.0635, FuXi-Linear=0.0627, difference=-1.34%
+  HR@50: SASRec=0.1378, FuXi-Linear=0.1333, difference=-3.19%
+  MRR: SASRec=0.0316, FuXi-Linear=0.0314, difference=-0.95%
+
+kuairand-27k | Sequence length: 1024
+  Runs: SASRec=3, FuXi-Linear=0
+  Comparison unavailable: no completed FuXi-Linear run at this dataset/sequence length.
+
+kuairec | Sequence length: 1024
+  Runs: SASRec=4, FuXi-Linear=0
+  Comparison unavailable: no completed FuXi-Linear run at this dataset/sequence length.
+
+ml-20m | Sequence length: 200
+  Runs: SASRec=1, FuXi-Linear=1
+  Epoch evaluations per run (SASRec): 201
+  Epoch evaluations per run (FuXi-Linear): 150
+  NDCG@10: SASRec=0.1774, FuXi-Linear=0.2116, difference=+19.28%
+  NDCG@50: SASRec=0.2344, FuXi-Linear=0.2685, difference=+14.55%
+  HR@10: SASRec=0.3126, FuXi-Linear=0.3561, difference=+13.92%
+  HR@50: SASRec=0.5707, FuXi-Linear=0.6125, difference=+7.32%
+  MRR: SASRec=0.1511, FuXi-Linear=0.1821, difference=+20.52%
+
+====================================================================================================
+MULTI-SEED REPORT (final-epoch metrics; mean ± sample standard deviation)
+====================================================================================================
+
+kuairand-27k-l1024/SASRec-d128-b4-h4-posi_d0.5-l2-ffn512-relu-d0.5_DotProduct_local-l2-eps1e-06_ssl-t0.05-n128-ddp2-b8-lr0.001-wu0-wd0
+  Runs: 3 | Seeds: 7, 42, 100
+  NDCG@10: 0.0436 ± 0.0009
+  NDCG@50: 0.0697 ± 0.0011
+  HR@10: 0.0820 ± 0.0015
+  HR@50: 0.2025 ± 0.0023
+  MRR: 0.0399 ± 0.0008
+
+kuairec-l1024/SASRec-d128-b4-h4-posi_d0.5-l2-ffn512-relu-d0.5_DotProduct_local-l2-eps1e-06_ssl-t0.05-n128-ddp2-b8-lr0.001-wu0-wd0
+  Runs: 3 | Seeds: 7, 42, 100
+  NDCG@10: 0.1105 ± 0.0001
+  NDCG@50: 0.1595 ± 0.0008
+  HR@10: 0.1879 ± 0.0026
+  HR@50: 0.4137 ± 0.0006
+  MRR: 0.1009 ± 0.0011

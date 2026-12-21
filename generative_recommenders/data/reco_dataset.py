@@ -15,7 +15,7 @@
 # pyre-unsafe
 
 from dataclasses import dataclass
-from typing import List
+from typing import List, Optional
 
 import pandas as pd
 
@@ -34,6 +34,8 @@ class RecoDataset:
     all_item_ids: List[int]
     train_dataset: torch.utils.data.Dataset
     eval_dataset: torch.utils.data.Dataset
+    valid_dataset: Optional[torch.utils.data.Dataset] = None
+    test_dataset: Optional[torch.utils.data.Dataset] = None
 
 
 def get_reco_dataset(
@@ -43,77 +45,151 @@ def get_reco_dataset(
     positional_sampling_ratio: float = 1.0,
     train_cache = None,
     eval_cache = None,
+    valid_cache = None,
+    test_cache = None,
+    split_mode: str = "legacy",
 ) -> RecoDataset:
+    if split_mode not in ["legacy", "leave_two_out"]:
+        raise ValueError(f"Unknown split_mode {split_mode}")
+    valid_dataset = None
+    test_dataset = None
+
+    if dataset_name not in get_common_preprocessors():
+        raise ValueError(f"Unknown dataset {dataset_name}")
+
+    dp = get_common_preprocessors()[dataset_name]
     if dataset_name == "ml-1m":
-        dp = get_common_preprocessors()[dataset_name]
-        train_dataset = DatasetV2(
-            ratings_file=dp.output_format_csv(),
-            padding_length=max_sequence_length + 1,  # target
-            ignore_last_n=1,
-            chronological=chronological,
-            sample_ratio=positional_sampling_ratio,
-            cache=train_cache,
-        )
-        eval_dataset = DatasetV2(
-            ratings_file=dp.output_format_csv(),
-            padding_length=max_sequence_length + 1,  # target
-            ignore_last_n=0,
-            chronological=chronological,
-            sample_ratio=1.0,  # do not sample
-            cache=eval_cache,
-        )
+        if split_mode == "legacy":
+            train_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=1,
+                chronological=chronological,
+                sample_ratio=positional_sampling_ratio,
+                cache=train_cache,
+            )
+            eval_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=0,
+                chronological=chronological,
+                sample_ratio=1.0,
+                cache=eval_cache,
+            )
+        else:
+            train_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=2,
+                chronological=chronological,
+                sample_ratio=positional_sampling_ratio,
+                cache=train_cache,
+            )
+            valid_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=1,
+                chronological=chronological,
+                cache=valid_cache,
+            )
+            test_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=0,
+                chronological=chronological,
+                cache=test_cache,
+            )
+            eval_dataset = valid_dataset
     elif dataset_name == "ml-20m":
-        dp = get_common_preprocessors()[dataset_name]
-        train_dataset = DatasetV2(
-            ratings_file=dp.output_format_csv(),
-            padding_length=max_sequence_length + 1,  # target
-            ignore_last_n=1,
-            chronological=chronological,
-            cache=train_cache,
-        )
-        eval_dataset = DatasetV2(
-            ratings_file=dp.output_format_csv(),
-            padding_length=max_sequence_length + 1,  # target
-            ignore_last_n=0,
-            chronological=chronological,
-            cache=eval_cache
-        )
-    elif dataset_name in ["amzn-books", "amzn-beauty"]:
-        dp = get_common_preprocessors()[dataset_name]
-        train_dataset = DatasetV2(
-            ratings_file=dp.output_format_csv(),
-            padding_length=max_sequence_length + 1,  # target
-            ignore_last_n=1,
-            shift_id_by=1,  # [0..n-1] -> [1..n]
-            chronological=chronological,
-            cache=train_cache,
-        )
-        eval_dataset = DatasetV2(
-            ratings_file=dp.output_format_csv(),
-            padding_length=max_sequence_length + 1,  # target
-            ignore_last_n=0,
-            shift_id_by=1,  # [0..n-1] -> [1..n]
-            chronological=chronological,
-            cache=eval_cache
-        )
-    elif dataset_name in ['kuairand-pure', 'kuairand-1k', 'kuairand-27k', 'kuairec'] :
-        dp = get_common_preprocessors()[dataset_name]
-        train_dataset = DatasetV2(
-            ratings_file=dp.output_format_csv(),
-            padding_length=max_sequence_length + 1,
-            ignore_last_n=1,
-            shift_id_by=1,  # [0..n-1] -> [1..n]
-            chronological=chronological,
-            cache=train_cache,
-        )
-        eval_dataset = DatasetV2(
-            ratings_file=dp.output_format_csv(),
-            padding_length=max_sequence_length + 1,  # target
-            ignore_last_n=0,
-            shift_id_by=1,  # [0..n-1] -> [1..n]
-            chronological=chronological,
-            cache=eval_cache,
-        )
+        if split_mode == "legacy":
+            train_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=1,
+                chronological=chronological,
+                cache=train_cache,
+            )
+            eval_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=0,
+                chronological=chronological,
+                cache=eval_cache,
+            )
+        else:
+            train_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=2,
+                chronological=chronological,
+                cache=train_cache,
+            )
+            valid_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=1,
+                chronological=chronological,
+                cache=valid_cache,
+            )
+            test_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=0,
+                chronological=chronological,
+                cache=test_cache,
+            )
+            eval_dataset = valid_dataset
+    elif dataset_name in {
+        "amzn-books",
+        "amzn-beauty",
+        "kuairand-pure",
+        "kuairand-1k",
+        "kuairand-27k",
+        "kuairec",
+    }:
+        if split_mode == "legacy":
+            train_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=1,
+                shift_id_by=1,
+                chronological=chronological,
+                cache=train_cache,
+            )
+            eval_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=0,
+                shift_id_by=1,
+                chronological=chronological,
+                cache=eval_cache,
+            )
+        else:
+            train_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=2,
+                shift_id_by=1,
+                chronological=chronological,
+                cache=train_cache,
+            )
+            valid_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=1,
+                shift_id_by=1,
+                chronological=chronological,
+                cache=valid_cache,
+            )
+            test_dataset = DatasetV2(
+                ratings_file=dp.output_format_csv(),
+                padding_length=max_sequence_length + 1,
+                ignore_last_n=0,
+                shift_id_by=1,
+                chronological=chronological,
+                cache=test_cache,
+            )
+            eval_dataset = valid_dataset
     else:
         raise ValueError(f"Unknown dataset {dataset_name}")
 
@@ -185,4 +261,6 @@ def get_reco_dataset(
         all_item_ids=all_item_ids,
         train_dataset=train_dataset,
         eval_dataset=eval_dataset,
+        valid_dataset=valid_dataset,
+        test_dataset=test_dataset,
     )

@@ -158,3 +158,9 @@ cython_debug/
 # Experiments
 exps/
 ckpts/
+*.err
+*.log
+*.gz
+offline_packages/*.whl
+
+audit_output_v2/

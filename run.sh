@@ -1,12 +1,12 @@
 #!/bin/bash
-#SBATCH --job-name=fuxi_256
+#SBATCH --job-name=sas_kuairand_1024_seed100
 #SBATCH --nodes=1
 #SBATCH --output=%x_%j.log
 #SBATCH --error=%x_%j.err
 #SBATCH --mail-user=quaye@uni-hildesheim.de
 #SBATCH --mail-type=ALL
 #SBATCH --partition=STUD
-#SBATCH --mem=32G
+#SBATCH --mem=24G
 #SBATCH --cpus-per-task=8
 #SBATCH --gres=gpu:2
 
@@ -15,8 +15,8 @@ conda activate fuxi_env
 
 export NCCL_SOCKET_IFNAME=lo
 
-CUDA_VISIBLE_DEVICES=0,1 python main.py \
-  --gin_config_file=configs/kuairand-27k/linear-4b-l1024-b64x2.gin \
-  --master_port=12345
+DYNAMIC_PORT=$(( 10000 + ($(echo $SLURM_JOBID | tail -c 5) % 20000) ))
 
-
+python main.py \
+  --gin_config_file=configs/kuairand-27k/sasrec-4b-l1024-b64x2seed100.gin \
+  --master_port=$DYNAMIC_PORT

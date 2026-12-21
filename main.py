@@ -69,10 +69,16 @@ def mp_train_fn(
     with open(filename, 'rb') as f:
         memory_dict = torch.load(f)
         train_cache = memory_dict['train_cache']
-        eval_cache = memory_dict['eval_cache']
+        if "eval_cache" in memory_dict:
+            eval_cache = memory_dict['eval_cache']
+        else:
+            eval_cache = None
+        valid_cache = memory_dict.get("valid_cache")
+        test_cache = memory_dict.get("test_cache")
+
     logging.info(f'It takes {time.time() - load_begin}s to load the processed dataset file')
     
-    train_fn(rank, world_size, master_port, train_cache, eval_cache)
+    train_fn(rank, world_size, master_port, train_cache, eval_cache, valid_cache=valid_cache, test_cache=test_cache)
 
 
 def _main(argv) -> None:  # pyre-ignore [2]
@@ -87,8 +93,24 @@ def _main(argv) -> None:  # pyre-ignore [2]
     dataset_name = gin.query_parameter('train_fn.dataset_name')
     max_sequence_length = gin.query_parameter('train_fn.max_sequence_length')
     positional_sampling_ratio = 1.0 
+    
+    # Existing Gin configs that don't specify split_mode remain legacy.
+    try:
+        split_mode = gin.query_parameter("train_fn.split_mode")
+    except ValueError:
+        split_mode = "legacy"
 
-    dataset_id = f'{dataset_name}-l{max_sequence_length}'
+    # Preserve the old legacy cache path, but use a new cache for
+    # the three-way split so that stale two-way caches aren't reused.
+    if split_mode == "legacy":
+        dataset_id = f"{dataset_name}-l{max_sequence_length}"
+    elif split_mode == "leave_two_out":
+        dataset_id = (
+            f"{dataset_name}-l{max_sequence_length}-leave_two_out-v1"
+        )
+    else:
+        raise ValueError(f"Unknown split_mode: {split_mode}")
+
     cache_file_path = f'tmp/loaded/{dataset_id}.pt'
     
     if not os.path.exists(cache_file_path) :
@@ -99,16 +121,44 @@ def _main(argv) -> None:  # pyre-ignore [2]
             max_sequence_length=max_sequence_length,
             chronological=True,
             positional_sampling_ratio=positional_sampling_ratio,
+            split_mode=split_mode,
         )
         
-        save_begin = time.time()
+       
+        cache_payload = {
+            "train_cache": dataset.train_dataset.get_cache(),
+        }
+
+        if split_mode == "legacy":
+            cache_payload["eval_cache"] = (
+                dataset.eval_dataset.get_cache()
+            )
+        else:
+            if (
+                dataset.valid_dataset is None
+                or dataset.test_dataset is None
+            ):
+                raise RuntimeError(
+                    "leave_two_out requires validation and test datasets"
+                )
+
+            cache_payload["valid_cache"] = (
+                dataset.valid_dataset.get_cache()
+            )
+            cache_payload["test_cache"] = (
+                dataset.test_dataset.get_cache()
+            )
+
+        
         # 保存数据到文件
-        with open(cache_file_path, 'wb') as f:
-            torch.save({
-                'train_cache': dataset.train_dataset.get_cache(),
-                'eval_cache': dataset.eval_dataset.get_cache(),
-            }, f)
-        logging.info(f'It takes {time.time() - save_begin}s to save the processed dataset file')
+        save_begin = time.time()
+        with open(cache_file_path, "wb") as f:
+            torch.save(cache_payload, f)
+
+        logging.info(
+            f"It takes {time.time() - save_begin}s "
+            "to save the processed dataset file"
+        )
     else :
         logging.info(f'Detected cached file {cache_file_path}')
     

@@ -3,13 +3,14 @@
 train_fn.dataset_name = "amzn-beauty"     
 train_fn.max_sequence_length = 50         
 train_fn.local_batch_size = 8
-train_fn.accumulation_steps = 32         # Effective batch size = 256
-train_fn.eval_batch_size = 32            
+train_fn.accumulation_steps = 8          # Effective batch size = 8 * 8 = 64 per GPU
+train_fn.eval_batch_size = 32  
+train_fn.split_mode = "leave_two_out"          
 
 train_fn.main_module = "Fuxi-Linear"
 train_fn.dropout_rate = 0.3
 train_fn.user_embedding_norm = "l2_norm"
-train_fn.num_epochs = 100
+train_fn.num_epochs = 150
 train_fn.item_embedding_dim = 128        # Scaled down from 256
 
 # Model Architecture (Scaled for small dataset)
